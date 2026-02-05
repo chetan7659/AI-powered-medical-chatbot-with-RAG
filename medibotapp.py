@@ -7,12 +7,11 @@ from langchain.chains import RetrievalQA
 from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import PromptTemplate
 from langchain_huggingface import HuggingFaceEndpoint
-from langchain_groq import ChatGroq
 
 
 ## Uncomment the following files if you're not using pipenv as your virtual environment manager
-#from dotenv import load_dotenv, find_dotenv
-#load_dotenv(find_dotenv())
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
 
 
 DB_FAISS_PATH="vectorstore/db_faiss"
@@ -64,10 +63,9 @@ def main():
                 Start the answer directly. No small talk please.
                 """
         
-        #HUGGINGFACE_REPO_ID="mistralai/Mistral-7B-Instruct-v0.3" # PAID
-        #HF_TOKEN=os.environ.get("HF_TOKEN")  
-
-        #TODO: Create a Groq API key and add it to .env file
+        # Using HuggingFace endpoint with existing token
+        HUGGINGFACE_REPO_ID = "mistralai/Mistral-7B-Instruct-v0.3"
+        HF_TOKEN = os.environ.get("HF_TOKEN")
         
         try: 
             vectorstore=get_vectorstore()
@@ -75,11 +73,7 @@ def main():
                 st.error("Failed to load the vector store")
 
             qa_chain = RetrievalQA.from_chain_type(
-                llm=ChatGroq(
-                    model_name="meta-llama/llama-4-maverick-17b-128e-instruct",  # free, fast Groq-hosted model
-                    temperature=0.0,
-                    groq_api_key=os.environ["GROQ_API_KEY"],
-                ),
+                llm=load_llm(HUGGINGFACE_REPO_ID, HF_TOKEN),
                 chain_type="stuff",
                 retriever=vectorstore.as_retriever(search_kwargs={'k':3}),
                 return_source_documents=True,
